@@ -1,0 +1,50 @@
+from pydantic import BaseModel
+from typing import List, Optional
+
+
+class ETFItem(BaseModel):
+    code: str
+    name: str
+    category: str
+    current_price: float
+    current_change_pct: float
+    two_day_change_pct: float
+    volume_expand_pct: float
+    composite_score: float
+    volume: int
+    data_date: Optional[str] = None
+    data_type: Optional[str] = None
+
+
+class QuantRecommend(BaseModel):
+    rank: int
+    code: str
+    name: str
+    category: str
+    current_change_pct: float
+    two_day_change_pct: float
+    volume_expand_pct: float
+    composite_score: float
+
+
+class LLMRecommend(BaseModel):
+    rank: int
+    code: str
+    name: str
+    category: str
+    reason: str
+
+
+class DashboardData(BaseModel):
+    etf_list: List[ETFItem]
+    quant_top5: List[QuantRecommend]
+    llm_top5: List[LLMRecommend]
+    data_time: str
+    is_trading_time: bool
+    data_type: str = "closed"
+
+
+class RefreshResponse(BaseModel):
+    success: bool
+    message: str
+    data: Optional[DashboardData] = None
