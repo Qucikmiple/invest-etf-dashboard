@@ -18,6 +18,9 @@ class ETFItem(BaseModel):
     change_30d_score: Optional[float] = None
     data_date: Optional[str] = None
     data_type: Optional[str] = None
+    short_term_score: Optional[int] = None
+    short_term_signal: Optional[str] = None
+    short_term_detail: Optional[str] = None
 
 
 class QuantRecommend(BaseModel):
@@ -33,6 +36,9 @@ class QuantRecommend(BaseModel):
     change_30d: Optional[float] = None
     change_30d_score: Optional[float] = None
     composite_score: float
+    short_term_score: Optional[int] = None
+    short_term_signal: Optional[str] = None
+    short_term_detail: Optional[str] = None
 
 
 class LLMRecommend(BaseModel):

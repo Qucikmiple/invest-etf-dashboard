@@ -13,6 +13,8 @@ ETF_POOL = {
         {"code": "588030", "name": "科创100ETF博时"},
         {"code": "159920", "name": "恒生ETF"},
         {"code": "588000", "name": "科创50ETF"},
+        {"code": "588320", "name": "双创50ETF"},
+        {"code": "159781", "name": "科创创业ETF"},
     ],
     "行业ETF": [
         {"code": "159739", "name": "云计算ETF鹏华"},
@@ -57,6 +59,7 @@ WEIGHTS = {
     "two_day_change": 3,
     "volume_expand": 0.5,
     "change_30d": 1,  # 30日涨跌幅标准分（0~50分映射）
+    "short_term_score": 0.5,  # 蜡烛图+缠论短线评分（0-100映射到0-50）
 }
 
 # 交易时段配置（北京时间）

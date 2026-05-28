@@ -12,6 +12,9 @@ export interface ETFItem {
   ma20_confirmed?: boolean;
   change_30d?: number;
   change_30d_score?: number;
+  short_term_score?: number;
+  short_term_signal?: string;
+  short_term_detail?: string;
 }
 
 export interface QuantRecommend {
@@ -27,6 +30,9 @@ export interface QuantRecommend {
   ma20_confirmed?: boolean;
   change_30d?: number;
   change_30d_score?: number;
+  short_term_score?: number;
+  short_term_signal?: string;
+  short_term_detail?: string;
 }
 
 export interface LLMRecommend {

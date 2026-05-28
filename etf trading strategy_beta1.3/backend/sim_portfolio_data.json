@@ -1,6 +1,31 @@
 {
   "initial_cash": 1000000.0,
-  "positions": [],
+  "positions": [
+    {
+      "code": "159566",
+      "name": "储能电池ETF",
+      "shares": 143600,
+      "avg_cost": 2.439,
+      "current_price": 2.432,
+      "updated_at": "2026-05-28 14:24"
+    },
+    {
+      "code": "159531",
+      "name": "中证2000ETF",
+      "shares": 219100,
+      "avg_cost": 1.599,
+      "current_price": 1.594,
+      "updated_at": "2026-05-28 14:30"
+    },
+    {
+      "code": "159915",
+      "name": "创业板ETF",
+      "shares": 84900,
+      "avg_cost": 4.125,
+      "current_price": 4.134,
+      "updated_at": "2026-05-28 14:30"
+    }
+  ],
   "trades": [
     {
       "id": "20260429131055961F",
@@ -177,6 +202,39 @@
       "shares": 268500,
       "amount": 264472.5,
       "note": "一键清仓"
+    },
+    {
+      "id": "2026052814164461C9",
+      "time": "2026-05-28 14:16",
+      "action": "buy",
+      "code": "159566",
+      "name": "储能电池ETF",
+      "price": 2.439,
+      "shares": 143600,
+      "amount": 350240.4,
+      "note": ""
+    },
+    {
+      "id": "20260528141644854B",
+      "time": "2026-05-28 14:16",
+      "action": "buy",
+      "code": "159531",
+      "name": "中证2000ETF",
+      "price": 1.599,
+      "shares": 219100,
+      "amount": 350340.9,
+      "note": ""
+    },
+    {
+      "id": "202605281416442334",
+      "time": "2026-05-28 14:16",
+      "action": "buy",
+      "code": "159915",
+      "name": "创业板ETF",
+      "price": 4.125,
+      "shares": 84900,
+      "amount": 350212.5,
+      "note": ""
     }
   ]
 }

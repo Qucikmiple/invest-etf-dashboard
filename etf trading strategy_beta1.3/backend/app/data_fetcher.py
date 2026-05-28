@@ -257,6 +257,9 @@ def fetch_all_etf_data() -> Tuple[Dict[str, List[dict]], bool]:
     trading = should_use_realtime_mode()
 
     result = {}
+    # 兜底：如果盘中模式全部获取失败，自动回退到历史日线模式
+    realtime_fail_count = 0
+
     for category, etfs in ETF_POOL.items():
         category_data = []
         for etf in etfs:
@@ -267,6 +270,7 @@ def fetch_all_etf_data() -> Tuple[Dict[str, List[dict]], bool]:
                 # 盘中：实时分钟线
                 rt_data = fetch_realtime_minute(code)
                 if rt_data is None:
+                    realtime_fail_count += 1
                     continue
                 # 获取T-1、T-2历史数据（供calculator计算两日涨幅和成交量放大）
                 t1_data, t2_data = _get_t1_t2_history(code)
@@ -335,5 +339,38 @@ def fetch_all_etf_data() -> Tuple[Dict[str, List[dict]], bool]:
                 })
 
         result[category] = category_data
+
+    # 兜底：盘中模式全部失败时，回退到历史日线模式
+    total_etf_count = sum(len(v) for v in ETF_POOL.values())
+    if trading and realtime_fail_count >= total_etf_count:
+        print(f"[WARNING] 盘中实时数据全部获取失败({realtime_fail_count}/{total_etf_count})，回退到历史日线模式")
+        trading = False
+        result = {}
+        for category, etfs in ETF_POOL.items():
+            category_data = []
+            for etf in etfs:
+                code = etf["code"]
+                name = etf["name"]
+                hist = fetch_history_close(code, n=5)
+                if hist is None or len(hist) < 3:
+                    continue
+                t0, t1, t2 = hist[0], hist[1], hist[2]
+                current_price = t0["close"]
+                yesterday_close = t1["close"]
+                current_change_pct = round((current_price - yesterday_close) / yesterday_close * 100, 2)
+                category_data.append({
+                    "code": code, "name": name, "category": category,
+                    "current_price": current_price,
+                    "today_volume": t0["volume"],
+                    "current_change_pct": current_change_pct,
+                    "data_date": t0["date"],
+                    "data_type": "closed",
+                    "yesterday_close": yesterday_close,
+                    "t0_close": t0["close"], "t1_close": t1["close"], "t2_close": t2["close"],
+                    "t0_volume": t0["volume"], "t1_volume": t1["volume"], "t2_volume": t2["volume"],
+                    "ma20": fetch_ma20(code),
+                    "change_30d": fetch_30d_change(code),
+                })
+            result[category] = category_data
 
     return result, trading

@@ -1,6 +1,33 @@
 from typing import Dict, List, Any, Optional
 from app.config import WEIGHTS
 
+# 蜡烛图+缠论短线分析器
+_candlestick_imported = False
+_candlestick_analyzer = None
+
+def _get_candlestick_analyzer():
+    """延迟加载蜡烛图+缠论分析器"""
+    global _candlestick_imported, _candlestick_analyzer
+    if _candlestick_imported:
+        return _candlestick_analyzer
+    
+    try:
+        # 添加skill脚本路径
+        import sys
+        skill_path = "/Users/smip/Library/Application Support/QClaw/openclaw/config/skills/candlestick-chan-theory/scripts"
+        if skill_path not in sys.path:
+            sys.path.insert(0, skill_path)
+        
+        from candlestick_chan_analyzer import analyze_etf
+        _candlestick_analyzer = analyze_etf
+        _candlestick_imported = True
+        print("[INFO] 蜡烛图+缠论分析器已加载")
+    except Exception as e:
+        print(f"[WARN] 无法加载蜡烛图分析器: {e}")
+        _candlestick_imported = True  # 避免重复尝试
+    
+    return _candlestick_analyzer
+
 
 def calculate_metrics(raw_data: Dict[str, List[dict]]) -> List[dict]:
     """
@@ -86,12 +113,30 @@ def calculate_metrics(raw_data: Dict[str, List[dict]]) -> List[dict]:
     # 计算综合得分
     for item in all_items:
         change_30d_score = item.get("change_30d_score", 0.0)
+        
+        # 获取蜡烛图+缠论短线评分
+        short_term_score = 0.0
+        short_term_signal = ""
+        analyzer = _get_candlestick_analyzer()
+        if analyzer:
+            try:
+                result = analyzer(item["code"], item["name"])
+                if result and "score" in result:
+                    short_term_score = result["score"] * WEIGHTS.get("short_term_score", 0.5)  # 0-100映射到0-50
+                    short_term_signal = result.get("signal", "")
+                    item["short_term_score"] = result["score"]  # 原始评分(0-100)给前端展示
+                    item["short_term_signal"] = short_term_signal
+                    item["short_term_detail"] = result.get("summary", "")
+            except Exception as e:
+                print(f"[WARN] 短线分析失败 {item['code']}: {e}")
+        
         composite_score = round(
             item["current_change_pct"] * WEIGHTS["current_change"]
             + item["two_day_change_pct"] * WEIGHTS["two_day_change"]
             + item["volume_expand_pct"] * WEIGHTS["volume_expand"]
             + (50.0 if item["ma20_confirmed"] else 0.0)
-            + change_30d_score * WEIGHTS["change_30d"],
+            + change_30d_score * WEIGHTS["change_30d"]
+            + short_term_score,
             4,
         )
         item["composite_score"] = composite_score

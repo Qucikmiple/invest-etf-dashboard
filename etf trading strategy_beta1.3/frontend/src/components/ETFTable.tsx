@@ -102,6 +102,12 @@ export default function ETFTable({ data }: { data: ETFItem[] }) {
               <th className="px-5 py-3 font-medium text-right cursor-pointer select-none" onClick={() => handleSort('change_30d_score')}>
                 <span className="inline-flex items-center gap-1">30日标准分 <SortIcon target="change_30d_score" /></span>
               </th>
+              <th className="px-5 py-3 font-medium text-right cursor-pointer select-none" onClick={() => handleSort('short_term_score')}>
+                <span className="inline-flex items-center gap-1">短线评分 <SortIcon target="short_term_score" /></span>
+              </th>
+              <th className="px-5 py-3 font-medium text-center cursor-pointer select-none" onClick={() => handleSort('short_term_signal')}>
+                <span className="inline-flex items-center gap-1">短线信号 <SortIcon target="short_term_signal" /></span>
+              </th>
               <th className="px-5 py-3 font-medium text-right cursor-pointer select-none" onClick={() => handleSort('composite_score')}>
                 <span className="inline-flex items-center gap-1">综合得分 <SortIcon target="composite_score" /></span>
               </th>
@@ -136,6 +142,27 @@ export default function ETFTable({ data }: { data: ETFItem[] }) {
                   ) : (
                     <span className="text-slate-300">-</span>
                   )}
+                </td>
+                <td className="px-5 py-3 text-right">
+                  {item.short_term_score != null ? (
+                    <span className={`font-semibold ${
+                      item.short_term_score >= 55 ? 'text-emerald-600'
+                        : item.short_term_score >= 40 ? 'text-slate-500'
+                          : item.short_term_score >= 25 ? 'text-orange-500'
+                            : 'text-red-500'
+                    }`}>{item.short_term_score}</span>
+                  ) : <span className="text-slate-300">-</span>}
+                </td>
+                <td className="px-5 py-3 text-center">
+                  {item.short_term_signal ? (
+                    <span className={`inline-block px-2 py-0.5 rounded text-xs font-semibold ${
+                      item.short_term_signal === '强买入' ? 'bg-emerald-100 text-emerald-700'
+                        : item.short_term_signal === '买入' ? 'bg-emerald-50 text-emerald-600'
+                          : item.short_term_signal === '观望' ? 'bg-slate-100 text-slate-500'
+                            : item.short_term_signal === '卖出' ? 'bg-orange-50 text-orange-600'
+                              : 'bg-red-100 text-red-600'
+                    }`}>{item.short_term_signal}</span>
+                  ) : <span className="text-slate-300">-</span>}
                 </td>
                 <td className="px-5 py-3 text-right">
                   <span className={`font-semibold ${item.composite_score > 0 ? 'text-rise' : item.composite_score < 0 ? 'text-fall' : 'text-slate-400'}`}>

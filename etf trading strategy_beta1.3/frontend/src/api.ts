@@ -33,7 +33,7 @@ export async function getSimPortfolio(): Promise<SimPortfolio> {
   return res.json();
 }
 
-export async function batchBuySim(items: { code: string; name: string; price: number; shares: number }[]): Promise<SimPortfolio> {
+export async function batchBuySim(items: { code: string; name: string; price: number; shares: number }[]): Promise<{ portfolio: SimPortfolio; notification?: { message: string; trades: any[] } }> {
   const res = await fetch(`${API_BASE}/sim/batch-buy`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
