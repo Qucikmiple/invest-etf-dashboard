@@ -270,7 +270,35 @@ def fetch_all_etf_data() -> Tuple[Dict[str, List[dict]], bool]:
                 # 盘中：实时分钟线
                 rt_data = fetch_realtime_minute(code)
                 if rt_data is None:
-                    realtime_fail_count += 1
+                    # 实时数据获取失败，回退到历史日线
+                    hist = fetch_history_close(code, n=5)
+                    if hist is None or len(hist) < 3:
+                        realtime_fail_count += 1
+                        continue
+                    t0, t1, t2 = hist[0], hist[1], hist[2]
+                    current_price = t0["close"]
+                    yesterday_close = t1["close"]
+                    current_change_pct = round((current_price - yesterday_close) / yesterday_close * 100, 2)
+                    item = {
+                        "code": code,
+                        "name": name,
+                        "category": category,
+                        "current_price": current_price,
+                        "today_volume": t0["volume"],
+                        "current_change_pct": current_change_pct,
+                        "data_date": t0["date"],
+                        "data_type": "closed",
+                        "yesterday_close": yesterday_close,
+                        "t0_close": t0["close"],
+                        "t1_close": t1["close"],
+                        "t2_close": t2["close"],
+                        "t0_volume": t0["volume"],
+                        "t1_volume": t1["volume"],
+                        "t2_volume": t2["volume"],
+                        "ma20": fetch_ma20(code),
+                        "change_30d": fetch_30d_change(code),
+                    }
+                    category_data.append(item)
                     continue
                 # 获取T-1、T-2历史数据（供calculator计算两日涨幅和成交量放大）
                 t1_data, t2_data = _get_t1_t2_history(code)
